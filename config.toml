@@ -17,7 +17,7 @@ min_version = "2026.11.16"
 [settings]
 # Versions newer than this are not selected (supply-chain delay). mise.lock, beside this
 # file, pins what is installed; `mise run home:update` moves it.
-minimum_release_age = "3d"
+minimum_release_age = "0s"
 # Install only what mise.lock records: URLs, checksums and provenance come from the lock, so
 # a new machine never resolves versions or asks the GitHub API (no token, 60 requests an hour).
 # A tool missing from the lock fails at once instead of resolving "latest" at random.
