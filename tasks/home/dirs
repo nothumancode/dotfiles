@@ -1,0 +1,7 @@
+#!/usr/bin/env -S mise exec -- bash
+#MISE description="Create directories that may otherwise be missing."
+
+mkdir -p ~/.doppler
+mkdir -p ~/.claude
+mkdir -p ~/.codex
+mkdir -p ~/.pi

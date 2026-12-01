@@ -65,7 +65,13 @@ run = "systemctl --user daemon-reload 2>/dev/null || true"
 # A service keeps running the version it started with. Restart the ones whose tool was
 # installed after they started: the first bootstrap, an update, a pull on another machine.
 [tasks.bootstrap]
-run = [{ tasks = ["github:bootstrap", "home:restart-services"] }]
+run = [
+  { task = "home:dirs" },
+  { tasks = [
+    "github:bootstrap",
+    "home:restart-services",
+  ] },
+]
 
 # Day-to-day commands. `mise bootstrap` applies this configuration; it is safe to repeat.
 [tasks."home:check"]
