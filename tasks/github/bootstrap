@@ -1,0 +1,14 @@
+#!/usr/bin/env -S mise exec gh doppler -- bash
+#MISE description="Sets up gh across enterprise and personal accounts"
+doppler_token=$(doppler configure get token --scope "/" --plain)
+
+if [[ -z "$doppler_token" ]]; then
+  echo "Doppler token must be configured before calling this task"
+  exit 0
+fi
+
+doppler secrets get GH_TOKEN -p tools -c gh --plain | gh auth login --with-token
+doppler secrets get GH_TOKEN -p tools -c ghe --plain | gh -h leadforensics.ghe.com auth login --with-token
+
+gh auth setup-git
+gh -h leadforensics.ghe.com auth setup-git
