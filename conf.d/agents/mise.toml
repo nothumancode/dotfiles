@@ -23,8 +23,13 @@ args = ["run", "--project", "default", "--config", "dev_codex", "--", "codex"]
 command = "doppler"
 args = ["run", "--project", "default", "--config", "dev_pi", "--", "pi"]
 
+[wrappers.claude]
+command = "doppler"
+args = ["run", "--project", "default", "--config", "dev_claude", "--", "claude"]
+
 [dotfiles]
 "~/.claude/settings.json/home" = { source = "claude/settings.json", merge = true }
+"~/.claude.json/onboard" = { source = "claude/.claude.json", merge = true }
 "~/.codex/config.toml/home" = { source = "codex/config.toml", merge = true, permissions = "0600" }
 "~/.pi/agent/settings.json/home" = { source = "pi/settings.json", merge = true }
 "~/.pi/agent/models.json" = "pi/models.json"

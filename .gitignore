@@ -4,6 +4,9 @@
 locks/*.local/
 .mise/locks/*.local/
 
+# mise looks for its age identity (a private key) here by default.
+age.txt
+
 # Agent session state
 .agents/
 .claude/
