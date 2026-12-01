@@ -56,7 +56,7 @@ Any x86_64 Debian or Ubuntu machine (WSL, native Linux, VMs), one account, bash.
 | `mise run home:update` | Updates every tool to its newest allowed version, rewrites `mise.lock`, restarts the services that changed and lists known vulnerabilities. Commit the result. |
 | `mise run home:test` | Applies the configuration from scratch in a clean Debian container (needs Docker). |
 | `mise run nvim:sync` / `nvim:update` | Installs Neovim's plugins and parsers at the locked revisions / moves them to the newest. |
-| `mise use -g <tool>` | Adds a global tool, to `conf.d/packages/mise.toml` and `mise.lock`. |
+| `mise run home:add <tool>` | Adds a global tool, to `conf.d/packages/mise.toml` and `mise.lock`. Plain `mise use -g` fails: installs are locked (`locked = true`). |
 | `, <tool> [args]` | Runs a tool once without adding it anywhere: `, hyperfine 'sleep 1'`, `, npm:cowsay hi`, `, ripgrep -- rg --version`. |
 
 Tool versions are pinned in `mise.lock` with checksums, so every machine installs the same

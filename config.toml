@@ -18,6 +18,11 @@ min_version = "2026.11.16"
 # Versions newer than this are not selected (supply-chain delay). mise.lock, beside this
 # file, pins what is installed; `mise run home:update` moves it.
 minimum_release_age = "3d"
+# Install only what mise.lock records: URLs, checksums and provenance come from the lock, so
+# a new machine never resolves versions or asks the GitHub API (no token, 60 requests an hour).
+# A tool missing from the lock fails at once instead of resolving "latest" at random.
+# `mise run home:update` unlocks for its own run; `mise lock --global` writes the lock.
+locked = true
 
 # `mise use -g <tool>` adds the tool to the packages area instead of this file.
 [settings.write_targets]
@@ -58,8 +63,17 @@ run = [
   "mise doctor project",
 ]
 
+# Adding or updating a tool has to resolve versions, which `locked = true` forbids: these two
+# tasks run unlocked, and the lockfile they write is what every other machine installs.
+[tasks."home:add"]
+description = "Add a global tool to conf.d/packages and mise.lock (mise use -g, unlocked)"
+env = { MISE_LOCKED = "0" }
+usage = 'arg "<tool>" help="Tool and optional version, e.g. hyperfine or node@24"'
+run = 'mise use --global "${usage_tool}"'
+
 [tasks."home:update"]
 description = "Update every tool to its newest allowed version and rewrite mise.lock"
+env = { MISE_LOCKED = "0" }
 run = [
   "mise upgrade --global",
   "mise lock --global",

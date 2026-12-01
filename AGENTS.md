@@ -48,8 +48,10 @@ changing how something is declared.
 2. `mise run home:test`: every section must print `ok:`, the last one `ok: mise.lock
    unchanged`. Run it for any change to tools, dotfiles, hooks or the shell files. Until
    this configuration is the active one on the machine, run it as `bash tasks/home/test`.
-3. After adding or changing a tool by hand: `mise lock --global`, `mise install`, then
-   commit `mise.lock` and `locks/`.
+3. After adding or changing a tool: `mise run home:add <tool>` (or edit a `mise.toml`, then
+   `mise lock --global`), `mise install`, then commit `mise.lock` and `locks/`.
+   `mise lock --global --check --platform linux-x64` (part of `home:check`) must pass: it
+   lists what a locked install would reject.
 4. The container has no systemd: after changing a service, check it on a real machine with
    `systemctl --user status dev.mise.<name>`.
 
@@ -58,6 +60,15 @@ changing how something is declared.
 - **Do not set `lockfile_platforms` here.** A global setting applies to every project and
   removes the other platforms from a project's `mise.lock`. The global lock keeps mise's
   default platforms; `home:check` checks `linux-x64`.
+- **Installs are locked (`locked = true`).** A machine installs exactly what `mise.lock`
+  records and never resolves `latest` or calls the GitHub API (no token on a new machine, so
+  the anonymous limit made installs fail at random). A tool missing from the lock, or a
+  changed version request, fails at once with "not in the lockfile". Commands that must
+  resolve versions run unlocked: `home:add`, `home:update`, or `MISE_LOCKED=0 <command>`.
+- **Changing a request needs a relock.** `mise lock` keeps an entry whose version still
+  matches, even when its `specifiers` no longer do (`latest` pinned to `0.27.0`): the locked
+  install then fails. Remove that tool's `[[tools.<name>]]` tables from `mise.lock`, run
+  `mise lock --global`, and confirm with `mise lock --global --check --platform linux-x64`.
 - **Commit a lock that a fresh install produced.** `mise lock` alone leaves out what only an
   install records (npm provenance), and a new machine would then rewrite `mise.lock`.
   `home:update` installs what it upgrades; `home:test` fails when a bootstrap changes the lock.

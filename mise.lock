@@ -281,7 +281,7 @@ url_api = "https://api.github.com/repos/tummychow/git-absorb/releases/assets/355
 [[tools.ast-grep]]
 version = "0.51.3"
 backend = "aqua:ast-grep/ast-grep"
-specifiers = ["latest"]
+specifiers = ["0.51.3"]
 
 [tools.ast-grep."platforms.linux-arm64"]
 checksum = "sha256:5b44fd68e78744934b359b07badce347d4197ed50b341d50f1f99d056ecedb08"
@@ -352,7 +352,7 @@ url_api = "https://api.github.com/repos/ast-grep/ast-grep/releases/assets/753401
 [[tools.bat]]
 version = "0.27.0"
 backend = "aqua:sharkdp/bat"
-specifiers = ["latest"]
+specifiers = ["0.27.0"]
 
 [tools.bat."platforms.linux-arm64"]
 checksum = "sha256:42227d776ba1ee48f7f66d666264e36fbfcb826104bea565b740a6240727635e"
@@ -3272,7 +3272,7 @@ provenance = "cosign"
 [[tools.zoxide]]
 version = "0.10.0"
 backend = "aqua:ajeetdsouza/zoxide"
-specifiers = ["latest"]
+specifiers = ["0.10.0"]
 
 [tools.zoxide."platforms.linux-arm64"]
 checksum = "sha256:f1f16c5d6298d63dee467eedea1cdcd8490e43e493bea43acd416dc9033ef641"
