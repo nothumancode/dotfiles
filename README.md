@@ -25,7 +25,7 @@ Any x86_64 Debian or Ubuntu machine (WSL, native Linux, VMs), one account, bash.
    in `mise.lock`, installs Neovim's plugins and parsers, and starts the `cns` and `brain`
    user services. Open a new shell afterwards.
 
-3. Log in once; nothing logs in automatically:
+3. Log in once. Without a Doppler token nothing logs in automatically:
 
    ```sh
    gh auth login                         # github.com
@@ -35,6 +35,11 @@ Any x86_64 Debian or Ubuntu machine (WSL, native Linux, VMs), one account, bash.
    codex login
    pi                                    # /login
    ```
+
+   With a Doppler token the run does the Doppler and `gh` logins itself:
+   `DOPPLER_TOKEN=dp.xx.... mise bootstrap` saves the token as the machine's Doppler login
+   and logs `gh` in from it. The token is optional: without it the run finishes and prints
+   a hint, and `DOPPLER_TOKEN=dp.xx.... mise run doppler:bootstrap` does it later.
 
    The work identity for enterprise repositories is an `includeIf` in your own
    `~/.gitconfig`; it is not part of this configuration.

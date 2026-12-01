@@ -28,26 +28,6 @@ locked = true
 [settings.write_targets]
 tools = "{{ config_source | dirname }}/conf.d/packages/mise.toml"
 
-[bootstrap.secrets.doppler_token]
-env = "DOPPLER_TOKEN"
-allow_empty = true
-
-# A file's parent is not created for it, and ~/.doppler does not exist until Doppler has run
-# once. The `bootstrap` task runs last, so it is too late to create it there.
-[bootstrap.directories."~/.doppler"]
-mode = "0700"
-
-[bootstrap.files."~/.doppler/.doppler.yaml"]
-content = '''
-scoped:
-    /:
-        token: {{ secret(name="doppler_token") }}
-        api-host: https://api.doppler.com
-        dashboard-host: https://dashboard.doppler.com
-'''
-template = true
-mode = "0600"
-
 # A real ~/.bashrc or ~/.bash_profile (the distribution's, or Home Manager's) sits where a
 # link goes. Move it aside once, as `home-manager switch -b backup` did.
 [bootstrap.hooks.pre-dotfiles]
@@ -69,8 +49,16 @@ run = "systemctl --user daemon-reload 2>/dev/null || true"
 
 # A service keeps running the version it started with. Restart the ones whose tool was
 # installed after they started: the first bootstrap, an update, a pull on another machine.
+#
+# The logins are tasks, not `[bootstrap.secrets]` inputs: a missing secret input stops the
+# whole run before it applies anything, and these only print a hint. `doppler:bootstrap` saves
+# DOPPLER_TOKEN when the run has it; `github:bootstrap` then logs gh in from Doppler. Without
+# a login both do nothing, and each can be run again by hand.
 [tasks.bootstrap]
-run = [{ tasks = ["github:bootstrap", "home:restart-services"] }]
+run = [
+  { task = "doppler:bootstrap" },
+  { tasks = ["github:bootstrap", "home:restart-services"] },
+]
 
 # Day-to-day commands. `mise bootstrap` applies this configuration; it is safe to repeat.
 [tasks."home:check"]

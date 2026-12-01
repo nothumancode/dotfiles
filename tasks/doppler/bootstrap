@@ -1,0 +1,22 @@
+#!/usr/bin/env -S mise exec doppler -- bash
+#MISE description="Save DOPPLER_TOKEN as this machine's Doppler login (does nothing without it)"
+#
+# `mise bootstrap` runs this last, and it is safe to run again:
+#   DOPPLER_TOKEN=dp.xx.... mise run doppler:bootstrap
+#
+# The token is not a `[bootstrap.secrets]` input: a declared secret that a file uses stops
+# every `mise bootstrap` in which the variable is unset, before anything is applied. Doppler
+# also rewrites ~/.doppler/.doppler.yaml (`doppler setup`, its version check), so its CLI
+# sets the one key here and keeps the rest of the file.
+set -euo pipefail
+
+if [[ -z ${DOPPLER_TOKEN:-} ]]; then
+  if [[ -z $(doppler configure get token --scope / --plain) ]]; then
+    echo 'doppler: not logged in. Run `doppler login`, or `DOPPLER_TOKEN=... mise run doppler:bootstrap`.' >&2
+  fi
+  exit 0
+fi
+
+# From stdin, so the token is not in the process list.
+printf '%s' "$DOPPLER_TOKEN" | doppler configure set token --scope / --silent
+echo "doppler: saved DOPPLER_TOKEN as this machine's login"
