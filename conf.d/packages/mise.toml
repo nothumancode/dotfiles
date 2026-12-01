@@ -1,0 +1,75 @@
+# Host packages, runtimes and every plain CLI tool. Tools with settings or dotfiles live in
+# their own area (shell, git, neovim, agents).
+#
+# Project toolchains are not global: compilers and package managers (Go, Rust, pnpm, pinned
+# Pythons) belong in each project's mise.toml. Run a one-off tool with `, <tool> [args]`
+# (`mise exec <tool> -- <tool> [args]`).
+
+# Machine-wide packages the distribution owns. Deleting an entry never uninstalls.
+[bootstrap.packages]
+"apt:ca-certificates" = "latest"
+"apt:curl" = "latest"
+"apt:git" = "latest"
+"apt:less" = "latest"
+"apt:openssh-client" = "latest"
+"apt:wget" = "latest"
+# Archives and files
+"apt:file" = "latest"
+"apt:rsync" = "latest"
+"apt:tree" = "latest"
+"apt:unzip" = "latest"
+"apt:xz-utils" = "latest"
+"apt:zip" = "latest"
+"apt:zstd" = "latest"
+# Diagnostics
+"apt:bind9-dnsutils" = "latest"
+"apt:iproute2" = "latest"
+"apt:lsof" = "latest"
+"apt:psmisc" = "latest"
+"apt:sqlite3" = "latest"
+# bubblewrap is the sandbox Claude Code and Codex run commands in.
+"apt:bubblewrap" = "latest"
+# A C compiler builds Neovim's tree-sitter parsers; make is here for projects' Makefiles.
+"apt:build-essential" = "latest"
+
+[tools]
+# Runtimes for scripts and agents (npx-launched MCP servers, ad-hoc Python, Pi's extensions).
+node = "24"
+python = "3.14"
+bun = "latest"
+uv = "latest"
+
+# Code intelligence, structured data and task runners
+ast-grep = "latest"
+hunk = "latest"
+just = "latest"
+lefthook = "latest"
+sd = "latest"
+watchexec = "latest"
+yq = "latest"
+
+# Secrets and security scanning
+age = "latest"
+doppler = "latest"
+gitleaks = "latest"
+sops = "latest"
+
+# Terminal utilities
+btop = "latest"
+
+# Formatters and linters, for the shell, agents and Neovim (filetype mapping:
+# conf.d/neovim/nvim/lua/home/dev_tools.lua).
+actionlint = "latest"
+prettier = "latest"
+ruff = "latest" # also Neovim's Python language server, with ty
+shellcheck = "latest"
+shfmt = "latest"
+stylua = "latest"
+taplo = "latest"
+ty = "latest"
+yamllint = "latest"
+
+# Our own tools, straight from their GitHub releases.
+"github:thehumanworks/wit" = { version = "latest", minimum_release_age = "0s" }
+# Kanban `todomd` CLI, from its Git tag: the release delay still applies to its dependencies.
+"pypi:thehumanworks/kbtd" = "latest"

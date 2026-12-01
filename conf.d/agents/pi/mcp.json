@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "cns": {
+      "args": [
+        "mcp"
+      ],
+      "command": "cns",
+      "description": "Run commands across the network of connected devices via CNS",
+      "type": "stdio"
+    },
+    "radius": {
+      "auth": {
+        "provider": "radius"
+      },
+      "type": "http",
+      "url": "https://radius.pi.dev/mcp"
+    },
+    "wit": {
+      "args": [
+        "mcp"
+      ],
+      "command": "wit",
+      "description": "Run POSIX-like commands to explore remote github repos.",
+      "type": "stdio"
+    }
+  }
+}

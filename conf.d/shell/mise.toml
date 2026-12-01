@@ -1,0 +1,54 @@
+# Shell, prompt, terminal multiplexer and the interactive CLI tools.
+#
+# Project environments come from each project's own mise.toml ([tools], [env], [tasks]).
+# direnv is not installed: mise does its job, and running both is unsupported.
+
+[bootstrap.packages]
+"apt:bash-completion" = "latest"
+
+[tools]
+bat = "latest"
+eza = "latest"
+fd = "latest"
+fzf = "latest"
+jq = "latest"
+ripgrep = "latest"
+tmux = "latest"
+usage = "latest" # renders `mise` and task completions
+zoxide = "latest"
+# Line editor for interactive bash: syntax highlighting, autosuggestions, fzf and zoxide widgets.
+"github:akinomyoga/ble.sh" = "0.4.0-devel3"
+
+[env]
+_.file = "session.env"
+# Where ~/.bashrc finds ble.sh; follows the version above.
+BLESH_HOME = { value = "{{ tools['github:akinomyoga/ble.sh'].path }}", tools = true }
+FZF_DEFAULT_COMMAND = "fd --type f --hidden --follow --exclude .git"
+FZF_DEFAULT_OPTS = "--height=40% --layout=reverse --border=rounded --info=inline-right"
+FZF_CTRL_T_COMMAND = "fd --type f --hidden --follow --exclude .git"
+FZF_CTRL_T_OPTS = "--preview 'bat --color=always --style=numbers --line-range=:200 {} 2>/dev/null'"
+FZF_ALT_C_COMMAND = "fd --type d --hidden --follow --exclude .git"
+FZF_ALT_C_OPTS = "--preview 'eza --tree --level=2 --color=always --icons=never {} 2>/dev/null'"
+
+# Interactive shells only; mise sets these at the prompt, so an edit applies without a new shell.
+[shell_alias]
+eza = "eza --icons never --git --group-directories-first"
+ls = "eza"
+ll = "eza -l"
+la = "eza -a"
+lla = "eza -la"
+lt = "eza --tree"
+gs = "git status -sb"
+gc = "git commit -m"
+gp = "git push"
+gd = "git diff"
+gds = "git diff --staged"
+gl = "git log --oneline --graph --decorate -20"
+
+[dotfiles]
+"~/.bashrc" = "bashrc"
+"~/.bash_profile" = "bash_profile"
+"~/.config/tmux/tmux.conf" = "tmux.conf"
+"~/.config/bat/config" = { content = "--style=numbers,changes,header\n" }
+# `, <tool> [args]` runs a tool once without adding it to any config.
+"~/.local/bin/," = "bin/comma"

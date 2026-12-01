@@ -1,0 +1,105 @@
+#:schema https://mise.jdx.dev/schema/mise.json
+# Global mise config: one account on Debian and Ubuntu machines (WSL, servers, VMs).
+#
+# Each area lives in conf.d/<area>/mise.toml, next to the files it deploys:
+#   packages  host packages (apt), runtimes, CLI tools, formatters and linters
+#   shell     bash, ble.sh, tmux, session variables and the interactive CLI tools
+#   git       git, delta, difftastic, lazygit, gh
+#   neovim    Neovim, its language servers and its configuration
+#   agents    Claude Code, Codex, Pi, brain
+#   cns       the peer daemon every machine is reached through
+#   nix       optional module for a machine that keeps Nix (miserc.local.toml: env = ["nix"])
+#
+# Apply with `mise bootstrap`; check with `mise run home:check`. See README.md.
+
+min_version = "2026.11.16"
+
+[settings]
+# Versions newer than this are not selected (supply-chain delay). mise.lock, beside this
+# file, pins what is installed; `mise run home:update` moves it.
+minimum_release_age = "3d"
+
+# `mise use -g <tool>` adds the tool to the packages area instead of this file.
+[settings.write_targets]
+tools = "{{ config_source | dirname }}/conf.d/packages/mise.toml"
+
+# A real ~/.bashrc or ~/.bash_profile (the distribution's, or Home Manager's) sits where a
+# link goes. Move it aside once, as `home-manager switch -b backup` did.
+[bootstrap.hooks.pre-dotfiles]
+description = "Back up startup files that are not links yet (*.pre-mise)"
+run = '''
+for f in "$HOME/.bashrc" "$HOME/.bash_profile"; do
+  if [ -f "$f" ] && [ ! -L "$f" ]; then
+    backup="$f.pre-mise"
+    if [ -e "$backup" ]; then backup="$backup.$(date +%Y%m%d%H%M%S)"; fi
+    mv -v "$f" "$backup"
+  fi
+done
+'''
+
+# Drop-ins for the user services (conf.d/agents, conf.d/cns) are plain dotfiles.
+[bootstrap.hooks.post-dotfiles]
+description = "Reload systemd user units"
+run = "systemctl --user daemon-reload 2>/dev/null || true"
+
+# A service keeps running the version it started with. Restart the ones whose tool was
+# installed after they started: the first bootstrap, an update, a pull on another machine.
+[bootstrap.hooks.final]
+description = "Restart user services that run an older version of their tool"
+run = "mise run home:restart-services"
+
+# Day-to-day commands. `mise bootstrap` applies this configuration; it is safe to repeat.
+[tasks."home:check"]
+description = "Report drift and missing logins: packages, dotfiles, services, tools, checks"
+run = [
+  "mise bootstrap status",
+  # These machines are x86_64 Linux; the lock also holds the other platforms mise locks by default.
+  "mise lock --global --check --platform linux-x64",
+  "mise doctor project",
+]
+
+[tasks."home:update"]
+description = "Update every tool to its newest allowed version and rewrite mise.lock"
+run = [
+  "mise upgrade --global",
+  "mise lock --global",
+  # npm and PyPI tools are reinstalled when their locked dependency graph changed.
+  "mise install",
+  "mise run home:restart-services",
+  "mise audit || true",
+  "git -C {{ mise_config_dir | quote }} status --short mise.lock locks",
+]
+
+# `mise doctor project` (part of home:check): what a new machine still needs by hand.
+[doctor.checks.github-login]
+description = "gh is logged in to github.com"
+run = "gh auth status --hostname github.com"
+hint = "gh auth login"
+
+[doctor.checks.doppler-login]
+description = "Doppler is logged in (codex and pi read their gateway tokens from it)"
+run = "doppler me"
+hint = "doppler login"
+
+[doctor.checks.c-compiler]
+description = "A C compiler is installed (Neovim's tree-sitter parsers)"
+run = "cc --version"
+hint = "mise bootstrap packages apply"
+
+[doctor.checks.neovim]
+description = "Neovim starts with every plugin and tree-sitter parser installed"
+run = "nvim --headless -c 'lua require(\"home.plugins\").check()' -c 'qa!'"
+hint = "mise run nvim:sync"
+timeout = "30s"
+
+[doctor.checks.cns-service]
+description = "The cns peer daemon is running"
+run = "systemctl --user is-active --quiet dev.mise.cns.service"
+hint = "mise bootstrap services apply, then: journalctl --user -u dev.mise.cns"
+os = "linux"
+
+[doctor.checks.brain-service]
+description = "brain is indexing agent sessions"
+run = "systemctl --user is-active --quiet dev.mise.brain.service"
+hint = "mise bootstrap services apply, then: journalctl --user -u dev.mise.brain"
+os = "linux"

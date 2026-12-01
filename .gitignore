@@ -1,0 +1,9 @@
+# Machine-local config and its lockfiles: never committed.
+*.local.toml
+*.local.lock
+locks/*.local/
+.mise/locks/*.local/
+
+# Agent session state
+.agents/
+.claude/

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "chatgpt": {
+      "api": "openai-responses",
+      "apiKey": "${CODEX_GATEWAY_TOKEN}",
+      "authHeader": true,
+      "baseUrl": "https://codex.tomasroda.com/v1",
+      "modelOverrides": {
+        "gpt-6.1-terra": {
+          "contextWindow": 1000000
+        },
+        "gpt-6.2-astra": {
+          "contextWindow": 500000
+        },
+        "gpt-6.2-sol": {
+          "contextWindow": 500000
+        },
+        "gpt-daybreak-blue-latest": {
+          "contextWindow": 500000
+        }
+      },
+      "models": [
+        {
+          "id": "gpt-daybreak-blue-latest",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "id": "gpt-6.1-terra",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max",
+            "minimal": null,
+            "off": "none",
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "id": "gpt-6.2-sol",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        },
+        {
+          "id": "gpt-6.2-astra",
+          "reasoning": true,
+          "thinkingLevelMap": {
+            "max": "max",
+            "minimal": null,
+            "off": null,
+            "xhigh": "xhigh"
+          }
+        }
+      ]
+    },
+    "openai": {
+      "modelOverrides": {
+        "gpt-6.2-astra": {
+          "contextWindow": 500000
+        },
+        "gpt-6.2-sol": {
+          "contextWindow": 500000
+        }
+      }
+    },
+    "radius": {
+      "modelOverrides": {
+        "gemini-4-neon": {
+          "contextWindow": 500000
+        }
+      }
+    },
+    "vercel-ai-gateway": {
+      "modelOverrides": {
+        "google/gemini-4-neon": {
+          "contextWindow": 600000
+        }
+      }
+    }
+  }
+}

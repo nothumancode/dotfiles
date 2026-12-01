@@ -1,0 +1,44 @@
+vim.g.mapleader = " "
+vim.g.maplocalleader = " "
+
+local opt = vim.opt
+opt.termguicolors = true
+opt.number = true
+opt.relativenumber = true
+opt.signcolumn = "yes"
+opt.cursorline = true
+opt.scrolloff = 5
+opt.sidescrolloff = 8
+opt.ignorecase = true
+opt.smartcase = true
+opt.splitright = true
+opt.splitbelow = true
+opt.undofile = true
+opt.autoread = true
+opt.confirm = true
+opt.expandtab = true
+opt.shiftwidth = 2
+opt.tabstop = 2
+opt.breakindent = true
+opt.linebreak = true
+opt.timeoutlen = 350
+opt.updatetime = 250
+opt.laststatus = 3
+opt.showmode = false -- mini.statusline shows the mode
+opt.pumheight = 12
+opt.inccommand = "split"
+opt.virtualedit = "block"
+opt.winborder = "rounded"
+opt.foldlevel = 99
+opt.foldtext = ""
+opt.listchars = { tab = "> ", trail = "-", nbsp = "+" }
+opt.fillchars = { eob = " ", fold = " ", foldopen = "v", foldclose = ">", foldsep = " " }
+opt.grepprg = "rg --vimgrep --smart-case"
+opt.grepformat = "%f:%l:%c:%m"
+
+-- Plugins first (vim.pack installs any that are missing), then one module per area.
+require("home.plugins").setup()
+require("home.theme").setup()
+require("home.editor").setup()
+require("home.languages").setup()
+require("home.terminals").setup()

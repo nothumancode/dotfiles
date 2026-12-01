@@ -1,0 +1,37 @@
+# ~/.bash_profile: login shells. Deployed by mise from conf.d/shell/bash_profile.
+
+# Debian's ~/.profile is not read once this file exists; keep its PATH entry.
+case ":$PATH:" in
+*":$HOME/.local/bin:"*) ;;
+*) PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
+# WSL appends the Windows PATH (dozens of /mnt/<drive> directories): every command lookup
+# and Tab completion scans them (370 ms instead of 7 ms), and their programs answer for
+# missing Linux tools. Windows programs still run by full path.
+if [ -n "${WSL_DISTRO_NAME:-}" ]; then
+  PATH=$(printf '%s' "$PATH" | tr ':' '\n' | grep -v '^/mnt/[a-z]/' | paste -sd ':')
+fi
+export PATH
+
+# Session variables, shared with mise (see session.env).
+if [ -r "$HOME/.config/mise/conf.d/shell/session.env" ]; then
+  set -a
+  . "$HOME/.config/mise/conf.d/shell/session.env"
+  set +a
+fi
+
+# A machine with no locale configured still gets UTF-8.
+export LANG="${LANG:-C.UTF-8}"
+
+# Shims: programs started from this login (editors, agents, ssh commands) find mise's tools
+# and pick the version for the directory they run in. ~/.bashrc replaces them with full
+# activation in interactive shells.
+if command -v mise >/dev/null 2>&1; then
+  eval "$(mise activate bash --shims)"
+fi
+
+# Machine-local login settings, never committed.
+[ -r "$HOME/.bash_profile.local" ] && . "$HOME/.bash_profile.local"
+
+[ -r "$HOME/.bashrc" ] && . "$HOME/.bashrc"

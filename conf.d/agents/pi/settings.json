@@ -1,0 +1,56 @@
+{
+  "defaultProvider": "chatgpt",
+  "defaultModel": "gpt-6.2-astra",
+  "defaultThinkingLevel": "xhigh",
+  "enabledModels": [
+    "chatgpt/gpt-6.2-sol",
+    "chatgpt/gpt-6.2-astra",
+    "chatgpt/gpt-6.1-terra",
+    "chatgpt/gpt-daybreak-blue-latest",
+    "radius/recursive/flint",
+    "radius/glm-5.3-flash",
+    "radius/gemini-4-neon"
+  ],
+  "modelThinkingLevels": {
+    "chatgpt/gpt-6.2-astra": "xhigh",
+    "chatgpt/gpt-6.2-sol": "xhigh",
+    "chatgpt/gpt-daybreak-blue-latest": "xhigh",
+    "radius/glm-5.3-flash": "max",
+    "radius/gemini-4-neon": "high"
+  },
+  "enableInstallTelemetry": false,
+  "quietStartup": true,
+  "collapseChangelog": true,
+  "hideThinkingBlock": true,
+  "showCacheMissNotices": true,
+  "transport": "auto",
+  "defaultProjectTrust": "always",
+  "codemode": {
+    "mode": "only"
+  },
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "advisorModel": "chatgpt/gpt-6.2-astra",
+  "packages": [
+    "npm:pi-open-tui",
+    "npm:pi-acp-provider",
+    "npm:@nothumanwork/pi-worktree",
+    "npm:@nothumanwork/pi-fast",
+    "npm:@nothumanwork/pi-remote",
+    "npm:@nothumanwork/pi-background-compaction",
+    "npm:@nothumanwork/pi-idle-compaction"
+  ],
+  "backgroundCompaction": {
+    "enabled": true,
+    "model": "radius/recursive/flint"
+  },
+  "idleCompaction": {
+    "enabled": true,
+    "tokenThreshold": 100000,
+    "idleMinutes": 5
+  },
+  "fast": {
+    "ultrafastModels": ["gpt-6.2-sol"]
+  }
+}

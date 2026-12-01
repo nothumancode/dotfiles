@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#MISE description="Restart the user services whose tool was installed after they started"
+#
+# A running service keeps the binary it started with, so a newer install only takes effect
+# after a restart. Services that are stopped, or already run the installed version, are left
+# alone. cns restarts with KillMode=process: the sessions it started keep running.
+set -euo pipefail
+
+command -v systemctl >/dev/null 2>&1 || exit 0
+systemctl --user show-environment >/dev/null 2>&1 || exit 0
+
+restart_if_older() {
+  local unit=dev.mise.$1.service tool=$2 dir started
+  systemctl --user is-active --quiet "$unit" || return 0
+  dir=$(mise where "$tool" 2>/dev/null) || return 0
+  started=$(systemctl --user show -p ExecMainStartTimestamp --value "$unit")
+  [[ -n $started ]] || return 0
+  if (($(stat -c %Y "$dir") > $(date -d "$started" +%s))); then
+    echo "restarting $unit: $tool was installed after it started"
+    systemctl --user restart "$unit"
+  fi
+}
+
+restart_if_older cns github:thehumanworks/capnshell
+restart_if_older brain pypi:thehumanworks/brain

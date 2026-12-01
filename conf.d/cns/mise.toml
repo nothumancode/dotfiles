@@ -1,0 +1,34 @@
+# cns: the peer daemon every machine is reached through, as a user service.
+#
+# On a server, keep it running without a login session: `sudo loginctl enable-linger $USER`.
+
+[tools]
+"github:thehumanworks/capnshell" = { version = "latest", minimum_release_age = "0s" }
+
+# Started after the tools are installed (`requires_tools`). A service does not get shell
+# activation, so the command is the shim's full path.
+[bootstrap.services.cns]
+scope = "user"
+description = "cns peer daemon for paired devices"
+command = "~/.local/share/mise/shims/cns daemon --service --state %h/.cns/daemon.json --bind 0.0.0.0 --port 47381"
+restart = "on-failure"
+requires_tools = true
+# Node.js and uv, run by commands from peers, trust the system CA store.
+environment = { NODE_USE_SYSTEM_CA = "1", UV_SYSTEM_CERTS = "true" }
+
+[dotfiles."~/.config/systemd/user/dev.mise.cns.service.d/home.conf"]
+content = """
+[Unit]
+After=network-online.target
+Wants=network-online.target
+# Never give up restarting.
+StartLimitIntervalSec=0
+
+[Service]
+ExecStartPre=%h/.local/share/mise/shims/cns identity
+# Restarting the daemon leaves the sessions it started running.
+KillMode=process
+# Commands that peers run find mise's tools: the command wrappers first (codex and pi start
+# through Doppler), then the shims.
+Environment=PATH=%h/.local/share/mise/command-wrappers/bin:%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+"""

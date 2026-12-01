@@ -1,0 +1,23 @@
+# Git, its pagers and diff tools, lazygit and the GitHub CLI.
+#
+# Logins are per machine: `gh auth login`, and for an enterprise host
+# `gh auth login --hostname <host>` plus `gh auth setup-git --hostname <host>`.
+# `git config --global` writes ~/.gitconfig (created empty below), which stays machine-local
+# and wins over the shared config linked at ~/.config/git/config.
+
+[tools]
+delta = "latest" # syntax-highlighted TTY pager; non-TTY `git diff` stays plain for agents
+difftastic = "latest" # `git dft`
+gh = "latest"
+git-lfs = "latest"
+lazygit = "latest"
+"aqua:tummychow/git-absorb" = "latest"
+
+[dotfiles]
+"~/.config/git/config" = "config"
+# Without this file, git would write `git config --global` through the link above, into this repository.
+"~/.gitconfig" = { content = "# Machine-local git settings (`git config --global`). Shared settings: ~/.config/git/config.\n", create_if_missing = true }
+"~/.config/git/ignore" = "ignore"
+"~/.config/lazygit/config.yml" = "lazygit.yml"
+# gh rewrites its config (`gh config set`, `gh alias set`): own these keys, leave the rest.
+"~/.config/gh/config.yml/home" = { source = "gh.yml", merge = true }

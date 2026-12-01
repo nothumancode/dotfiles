@@ -1,0 +1,55 @@
+# Neovim, its language servers and its configuration (nvim/, linked to ~/.config/nvim).
+#
+# Plugins are installed by Neovim's own manager (vim.pack) and pinned in
+# nvim/nvim-pack-lock.json. Formatters and linters are global tools: conf.d/packages/mise.toml.
+
+[tools]
+# The aqua backend installs from the URL in mise.lock. The default one (a plugin) asks the
+# GitHub API on every install, which fails on a new machine once the anonymous limit is used.
+"aqua:neovim/neovim" = "latest"
+# Compiles the tree-sitter parsers nvim-treesitter installs (with the C compiler from apt).
+tree-sitter = "latest"
+
+# Language servers. ruff, ty and taplo are in conf.d/packages; gopls belongs in a Go
+# project's own mise.toml, next to its Go toolchain.
+lua-language-server = "latest"
+marksman = "latest"
+"npm:bash-language-server" = "latest"
+"npm:typescript" = "latest" # tsserver, for typescript-language-server
+"npm:typescript-language-server" = "latest"
+"npm:vscode-langservers-extracted" = "latest" # html, css, json
+"npm:yaml-language-server" = "latest"
+
+[env]
+# marksman is a .NET program; without this it needs the distribution's versioned libicu package.
+DOTNET_SYSTEM_GLOBALIZATION_INVARIANT = "1"
+
+# vi, vim and vimdiff are commands, not aliases: git, sudoedit and scripts find them too.
+[wrappers]
+vi = "nvim"
+vim = "nvim"
+
+[wrappers.vimdiff]
+command = "nvim"
+args = ["-d"]
+
+[dotfiles]
+"~/.config/nvim" = "nvim"
+# Shared editor defaults, read by Neovim and the formatters.
+"~/.editorconfig" = "editorconfig"
+
+[tasks."nvim:sync"]
+description = "Install Neovim's plugins and tree-sitter parsers at the locked revisions"
+run = "nvim --headless -c 'lua require(\"home.plugins\").sync()' -c 'qa!'"
+
+[tasks."nvim:update"]
+description = "Update Neovim's plugins to their newest revisions and rewrite the lockfile"
+run = '''
+nvim --headless -c 'lua vim.pack.update(nil, { force = true })' -c 'qa!'
+mise run nvim:sync
+'''
+
+[bootstrap.hooks.post-tools]
+description = "Install Neovim's plugins and tree-sitter parsers"
+# Not fatal: later bootstrap steps still run, and `mise run home:check` reports what is missing.
+run = "mise run nvim:sync || echo 'nvim:sync failed: run `mise run nvim:sync` again' >&2"

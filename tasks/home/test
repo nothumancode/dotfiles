@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+#MISE description="Apply this configuration from scratch in a clean Debian container (needs Docker)"
+#USAGE arg "[image]" help="Base image" default="debian:trixie-slim"
+#
+# Proves a new machine reaches the full environment with one `mise bootstrap`: host packages,
+# dotfiles, every tool at its locked version, Neovim's plugins and parsers. The container has
+# no systemd, so the two user services are reported as skipped. Nothing on this machine changes.
+set -euo pipefail
+
+image=${usage_image:-debian:trixie-slim}
+src=$(cd "$(dirname "$(readlink -f "$0")")/../.." && pwd)
+
+# A corporate root CA installed on this host is passed through, so TLS works in the container.
+ca=()
+[[ -d /usr/local/share/ca-certificates ]] && ca=(-v /usr/local/share/ca-certificates:/host-ca:ro)
+
+docker run --rm -i -v "$src:/src:ro" "${ca[@]}" "$image" bash -s <<'CONTAINER'
+set -euo pipefail
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -qq
+apt-get install -y -qq --no-install-recommends ca-certificates curl sudo git >/dev/null
+if [ -d /host-ca ]; then cp -r /host-ca/. /usr/local/share/ca-certificates/ && update-ca-certificates >/dev/null 2>&1; fi
+useradd -m -s /bin/bash dev
+echo 'dev ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/dev
+
+sudo -iu dev bash -s <<'USER'
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+curl -fsSL https://mise.run | sh >/dev/null 2>&1
+mkdir -p ~/.config
+cp -r /src ~/.config/mise
+rm -rf ~/.config/mise/.git
+
+mise bootstrap --yes
+
+echo
+echo "== login shell, not interactive (ssh commands, agents, scripts)"
+bash -lc '
+  set -e
+  [ "$EDITOR" = nvim ] && [ "$NODE_USE_SYSTEM_CA" = 1 ] && [ -n "$LANG" ]
+  for c in node nvim vi vimdiff codex pi git-lfs ,; do
+    command -v "$c" >/dev/null || { echo "missing command: $c"; exit 1; }
+  done
+  [ "$(vi --version | head -1 | cut -c1-4)" = NVIM ]
+  echo "ok: session variables, shims, wrappers"
+'
+MISE_ENV=nix mise config ls 2>/dev/null | grep -q /conf.d/nix/ || { echo "FAILED: the nix module does not load" >&2; exit 1; }
+echo "ok: the nix module loads when selected"
+
+echo
+echo "== login shell, interactive"
+bash -lic '
+  set -e
+  [ -L ~/.bashrc ] && [ "$EDITOR" = nvim ] && [ -n "$BLESH_HOME" ]
+  alias gs ls >/dev/null
+  [ -z "$(mise ls --missing 2>/dev/null)" ]
+  for c in node python bun uv nvim tmux gh delta lazygit rg fd bat eza jq claude wit cns kbtd brain doppler; do
+    command -v "$c" >/dev/null || { echo "missing command: $c"; exit 1; }
+  done
+  nvim --headless -c "lua require(\"home.plugins\").check()" -c "qa!"
+  , jq --version >/dev/null
+  echo "ok: $(mise ls --current 2>/dev/null | wc -l) tools, dotfiles, Neovim"
+' 2>&1 | grep -v '^bash: \(cannot set terminal\|no job control\)'
+mise doctor project || true
+
+# A new machine must not rewrite the committed lockfile.
+if diff -q /src/mise.lock ~/.config/mise/mise.lock >/dev/null && diff -rq /src/locks ~/.config/mise/locks >/dev/null; then
+  echo "ok: mise.lock unchanged"
+else
+  echo "FAILED: bootstrap changed mise.lock or locks/ (run \`mise run home:update\` and commit)" >&2
+  diff /src/mise.lock ~/.config/mise/mise.lock | head -20 >&2 || true
+  exit 1
+fi
+USER
+CONTAINER

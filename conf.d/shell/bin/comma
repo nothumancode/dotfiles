@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# , <tool>[@version] [args...]: run a tool once, without adding it to any config.
+#
+#   , hyperfine 'sleep 0.1'
+#   , npm:cowsay hello
+#   , python@3.12 -V
+#
+#   , ripgrep -- rg --version     the command is not named like the tool
+#
+# mise downloads the tool on first use and keeps it in its cache. The command run is the
+# tool's short name (the part after the backend prefix and the last `/`), or what follows `--`.
+set -euo pipefail
+
+if [[ $# -eq 0 || $1 == -h || $1 == --help ]]; then
+  sed -n '2,11s/^# \{0,1\}//p' "$0"
+  exit 2
+fi
+
+spec=$1
+shift
+if [[ ${1:-} == -- ]]; then
+  shift
+  exec mise exec "$spec" -- "$@"
+fi
+cmd=${spec%%@*}
+cmd=${cmd##*:}
+cmd=${cmd##*/}
+exec mise exec "$spec" -- "$cmd" "$@"

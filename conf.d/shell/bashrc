@@ -1,0 +1,79 @@
+# ~/.bashrc: interactive shells. Deployed by mise from conf.d/shell/bashrc.
+# Aliases and environment variables live in conf.d/shell/mise.toml ([shell_alias], [env]).
+[[ $- == *i* ]] || return
+
+HISTCONTROL=ignoreboth:erasedups
+HISTFILESIZE=200000
+HISTIGNORE=ls:ll:la:lt:lla:cd:pwd:exit:clear:fg:bg
+HISTSIZE=50000
+
+shopt -s histappend checkwinsize extglob globstar checkjobs cdspell dirspell
+
+if [[ ! -v BASH_COMPLETION_VERSINFO && -r /usr/share/bash-completion/bash_completion ]]; then
+  . /usr/share/bash-completion/bash_completion
+fi
+
+# A shell that is not a login shell (tmux pane, `bash` in a terminal) skips ~/.bash_profile.
+[[ :$PATH: == *":$HOME/.local/bin:"* ]] || PATH="$HOME/.local/bin:$PATH"
+
+if ! command -v mise >/dev/null 2>&1; then
+  echo "mise is not installed: https://mise.jdx.dev/installing-mise.html" >&2
+  return
+fi
+
+# Tools, [env] and [shell_alias] for the current directory, refreshed at every prompt.
+eval "$(mise activate bash)"
+
+# Completions for mise and its tasks; `usage` renders them at Tab time.
+if command -v usage >/dev/null 2>&1; then
+  eval "$(mise completion bash)"
+fi
+
+# fzf's key bindings and completion, as two files ble.sh's fzf integration can also load.
+if command -v fzf >/dev/null 2>&1; then
+  _fzf_shell="${XDG_CACHE_HOME:-$HOME/.cache}/fzf-shell/$(fzf --version | cut -d' ' -f1)"
+  if [[ ! -s $_fzf_shell/completion.bash ]]; then
+    mkdir -p "$_fzf_shell"
+    fzf --bash | awk -v dir="$_fzf_shell" '
+      /^### key-bindings.bash ###/ { out = dir "/key-bindings.bash" }
+      /^### completion.bash ###/ { out = dir "/completion.bash" }
+      out { print > out }'
+  fi
+  if [[ :$SHELLOPTS: =~ :(vi|emacs): ]]; then
+    . "$_fzf_shell/key-bindings.bash"
+    . "$_fzf_shell/completion.bash"
+  fi
+fi
+
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init bash)"
+
+# lazygit, then cd to the repository it was left in.
+lg() {
+  export LAZYGIT_NEW_DIR_FILE=~/.lazygit/newdir
+  command lazygit "$@"
+  if [[ -f $LAZYGIT_NEW_DIR_FILE ]]; then
+    cd "$(cat "$LAZYGIT_NEW_DIR_FILE")" || return
+    rm -f "$LAZYGIT_NEW_DIR_FILE"
+  fi
+}
+
+# Machine-local settings, never committed.
+[[ -r ~/.bashrc.local ]] && . ~/.bashrc.local
+
+# ble.sh loads last, after the prompt hooks above (mise, zoxide), so it wraps them cleanly.
+# Skipped in non-TTY, dumb, CI and AI-agent shells.
+if [[ -t 0 && -t 1 && ${TERM:-dumb} != dumb && -z ${BLE_DISABLE:-} && -z ${CI:-} && -z ${PI_CODING_AGENT:-}${CODEX_SANDBOX:-}${CLAUDECODE:-} ]]; then
+  PS1='\[\e[1m\]▲\[\e[0m\] \[\e[94m\]\w\[\e[0m\]\n\[\e[35m\]❯\[\e[0m\] '
+
+  if [[ -v BLE_VERSION ]] || { [[ -r ${BLESH_HOME:-}/ble.sh ]] && source "$BLESH_HOME/ble.sh" --attach=prompt; }; then
+    if [[ -n ${_fzf_shell:-} ]]; then
+      _ble_contrib_fzf_base=$_fzf_shell
+      ble-import -d integration/fzf-completion
+      ble-import -d integration/fzf-key-bindings
+    fi
+    command -v zoxide >/dev/null 2>&1 && ble-import -d integration/zoxide
+
+    ble-bind -f up 'history-search-backward immediate-accept:point=end:hide-status'
+    ble-bind -f down 'history-search-forward immediate-accept:point=end:hide-status'
+  fi
+fi

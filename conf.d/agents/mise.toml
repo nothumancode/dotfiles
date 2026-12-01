@@ -1,0 +1,57 @@
+# The coding agents: Claude Code, Codex and Pi, and brain, which indexes their sessions.
+#
+# Each agent rewrites its own settings file, so mise merges instead of linking: every
+# `mise bootstrap` sets the keys in the sources here (`merge = true`) and leaves the keys
+# the agent added alone. A choice made inside an agent (`/model`) lasts until the next
+# bootstrap; to keep it, change the source.
+
+[tools]
+# The agents release almost daily: skip the release delay. `mise run home:update` moves them.
+claude = { version = "latest", minimum_release_age = "0s" }
+codex = { version = "latest", minimum_release_age = "0s" }
+pi = { version = "latest", minimum_release_age = "0s" }
+# Installed from its Git tag: the release delay still applies to its Python dependencies.
+"pypi:thehumanworks/brain" = "latest"
+
+# Codex and Pi read their gateway tokens from Doppler: `codex` and `pi` keep their names
+# and start through `doppler run`. Log in once per machine with `doppler login`.
+[wrappers.codex]
+command = "doppler"
+args = ["run", "--project", "default", "--config", "dev_codex", "--", "codex"]
+
+[wrappers.pi]
+command = "doppler"
+args = ["run", "--project", "default", "--config", "dev_pi", "--", "pi"]
+
+[dotfiles]
+"~/.claude/settings.json/home" = { source = "claude/settings.json", merge = true }
+"~/.codex/config.toml/home" = { source = "codex/config.toml", merge = true, permissions = "0600" }
+"~/.pi/agent/settings.json/home" = { source = "pi/settings.json", merge = true }
+"~/.pi/agent/models.json" = "pi/models.json"
+"~/.pi/agent/mcp.json" = "pi/mcp.json"
+# Defaults only: the TUI toggles these live and keeps what it writes.
+"~/.pi/agent/open-tui.json/defaults" = { source = "pi/open-tui.json", merge = "missing", permissions = "0600" }
+
+# brain adds its session hooks to each agent's settings and leaves other hooks alone.
+[bootstrap.hooks.post-tools]
+description = "Install brain's session hooks for Claude Code, Codex and Pi"
+# Not fatal: later bootstrap steps still run; `brain install --check` shows what is missing.
+run = "mise exec -- brain install --quiet --claude --codex --pi || echo 'brain: a hook is not set up; see `brain install --check`' >&2"
+
+# Started after the tools are installed (`requires_tools`). A service does not get shell
+# activation, so the command is the shim's full path.
+[bootstrap.services.brain]
+scope = "user"
+description = "Index Claude Code, Codex, Pi and GitHub Copilot conversation history"
+command = "~/.local/share/mise/shims/brain watch --interval 5"
+restart = "always"
+requires_tools = true
+
+[dotfiles."~/.config/systemd/user/dev.mise.brain.service.d/home.conf"]
+content = """
+# Background work: lowest CPU and disk priority, and a slow restart.
+[Service]
+Nice=10
+IOSchedulingClass=idle
+RestartSec=30
+"""
