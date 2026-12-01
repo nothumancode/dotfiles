@@ -31,8 +31,7 @@ Any x86_64 Debian or Ubuntu machine (WSL, native Linux, VMs), one account, bash.
    gh auth login                         # github.com
    gh auth login --hostname <ghe-host>   # GitHub Enterprise, then:
    gh auth setup-git --hostname <ghe-host>
-   doppler login                         # codex and pi read their gateway tokens from Doppler
-   claude                                # /login
+   doppler login                         # claude, codex and pi read their tokens from Doppler
    codex login
    pi                                    # /login
    ```
@@ -113,8 +112,9 @@ navigation and Ruff for lint and fixes; icons are ASCII, so no Nerd Font is need
 ## Secrets
 
 This repository holds no secrets. Each tool stores its own credentials on each machine (see
-[A machine](#a-machine)). `codex` and `pi` start through `doppler run`, which injects their
-gateway tokens for that process only; nothing is exported to the shell.
+[A machine](#a-machine)). `claude`, `codex` and `pi` start through `doppler run`, which
+injects only the tokens that agent reads, for that process only; nothing is exported to the
+shell.
 
 The agents' settings files are merged, not replaced: each `mise bootstrap` sets the keys in
 `conf.d/agents/` and keeps what the agent added. A model chosen inside an agent lasts until

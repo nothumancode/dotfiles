@@ -28,7 +28,7 @@ StartLimitIntervalSec=0
 ExecStartPre=%h/.local/share/mise/shims/cns identity
 # Restarting the daemon leaves the sessions it started running.
 KillMode=process
-# Commands that peers run find mise's tools: the command wrappers first (codex and pi start
-# through Doppler), then the shims.
+# Commands that peers run find mise's tools: the command wrappers first (claude, codex and pi
+# start through Doppler), then the shims.
 Environment=PATH=%h/.local/share/mise/command-wrappers/bin:%h/.local/share/mise/shims:%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 """
