@@ -40,7 +40,7 @@ bun = "latest"
 uv = "latest"
 
 # Code intelligence, structured data and task runners
-ast-grep = "latest"
+ast-grep = "0.51.3"
 hunk = "latest"
 just = "latest"
 lefthook = "latest"
@@ -61,7 +61,7 @@ btop = "latest"
 # conf.d/neovim/nvim/lua/home/dev_tools.lua).
 actionlint = "latest"
 prettier = "latest"
-ruff = "latest" # also Neovim's Python language server, with ty
+ruff = "latest"       # also Neovim's Python language server, with ty
 shellcheck = "latest"
 shfmt = "latest"
 stylua = "latest"

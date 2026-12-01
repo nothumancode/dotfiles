@@ -7,15 +7,15 @@
 "apt:bash-completion" = "latest"
 
 [tools]
-bat = "latest"
+bat = "0.27.0"
 eza = "latest"
 fd = "latest"
 fzf = "latest"
 jq = "latest"
 ripgrep = "latest"
 tmux = "latest"
-usage = "latest" # renders `mise` and task completions
-zoxide = "latest"
+usage = "latest"   # renders `mise` and task completions
+zoxide = "0.10.0"
 # Line editor for interactive bash: syntax highlighting, autosuggestions, fzf and zoxide widgets.
 "github:akinomyoga/ble.sh" = "0.4.0-devel3"
 
