@@ -105,7 +105,7 @@ run = "gh auth status --hostname github.com"
 hint = "gh auth login"
 
 [doctor.checks.doppler-login]
-description = "Doppler is logged in (codex and pi read their gateway tokens from it)"
+description = "Doppler is logged in (claude, codex and pi read their tokens from it)"
 run = "doppler me"
 hint = "doppler login"
 

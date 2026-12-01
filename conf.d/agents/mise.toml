@@ -13,19 +13,43 @@ pi = { version = "latest", minimum_release_age = "0s" }
 # Installed from its Git tag: the release delay still applies to its Python dependencies.
 "pypi:thehumanworks/brain" = "latest"
 
-# Codex and Pi read their gateway tokens from Doppler: `codex` and `pi` keep their names
-# and start through `doppler run`. Log in once per machine with `doppler login`.
-[wrappers.codex]
-command = "doppler"
-args = ["run", "--project", "default", "--config", "dev_codex", "--", "codex"]
-
-[wrappers.pi]
-command = "doppler"
-args = ["run", "--project", "default", "--config", "dev_pi", "--", "pi"]
-
+# The agents read their tokens from Doppler: `claude`, `codex` and `pi` keep their names and
+# start through `doppler run`. Log in once per machine with `doppler login`.
+#
+# Every variable an agent starts with reaches the commands it runs, so a wrapper passes only
+# the secrets its agent reads (`--only-secrets`, comma separated; add a name there to give
+# sessions another secret). `doppler run` always adds `DOPPLER_PROJECT`, `DOPPLER_CONFIG`
+# and `DOPPLER_ENVIRONMENT`; `env -u` removes them, so a `doppler run` inside a session uses
+# that project's own `doppler setup`.
 [wrappers.claude]
 command = "doppler"
-args = ["run", "--project", "default", "--config", "dev_claude", "--", "claude"]
+args = [
+  "run", "--project", "default", "--config", "dev_claude",
+  "--only-secrets", "CLAUDE_CODE_OAUTH_TOKEN", "--",
+  "env", "-u", "DOPPLER_PROJECT", "-u", "DOPPLER_CONFIG", "-u", "DOPPLER_ENVIRONMENT",
+  "claude",
+]
+
+# The gateway token: `env_key` in `codex/config.toml`.
+[wrappers.codex]
+command = "doppler"
+args = [
+  "run", "--project", "default", "--config", "dev_codex",
+  "--only-secrets", "CODEX_GATEWAY_TOKEN", "--",
+  "env", "-u", "DOPPLER_PROJECT", "-u", "DOPPLER_CONFIG", "-u", "DOPPLER_ENVIRONMENT",
+  "codex",
+]
+
+# The gateway token (`pi/models.json`) and the keys of Pi's Radius, Vercel AI Gateway and
+# OpenRouter providers.
+[wrappers.pi]
+command = "doppler"
+args = [
+  "run", "--project", "default", "--config", "dev_pi",
+  "--only-secrets", "CODEX_GATEWAY_TOKEN,RADIUS_API_KEY,AI_GATEWAY_API_KEY,OPENROUTER_API_KEY", "--",
+  "env", "-u", "DOPPLER_PROJECT", "-u", "DOPPLER_CONFIG", "-u", "DOPPLER_ENVIRONMENT",
+  "pi",
+]
 
 [dotfiles]
 "~/.claude/settings.json/home" = { source = "claude/settings.json", merge = true }

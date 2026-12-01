@@ -85,7 +85,7 @@ changing how something is declared.
   mise loads it, so non-interactive logins (ssh commands, agents) and mise's own processes
   agree. Keep it to plain `NAME=value` lines. `[env]` alone reaches interactive shells only.
 - **Commands other programs run are `[wrappers]`, not aliases.** `vi`, `vim`, `vimdiff`,
-  `codex` and `pi` are wrappers; `[shell_alias]` is for what only a person types.
+  `claude`, `codex` and `pi` are wrappers; `[shell_alias]` is for what only a person types.
 - **Services do not get shell activation.** `[bootstrap.services]` commands call
   `~/.local/share/mise/shims/<tool>`; the cns drop-in puts the wrapper and shim directories
   on `PATH` for the commands peers run. Extra unit keys go in a drop-in dotfile
