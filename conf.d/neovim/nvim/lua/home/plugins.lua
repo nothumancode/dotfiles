@@ -64,9 +64,28 @@ function M.setup()
 	}, { confirm = false })
 end
 
+-- `tree-sitter build` compiles with -Wall. GCC 15's uninitialized-variable analysis then needs
+-- more than 4 GB for one parser (gitcommit) and the kernel kills the compiler on a small
+-- machine; without the analysis the same build takes 0.5 GB.
+local parser_cflags = "-Wno-uninitialized -Wno-maybe-uninitialized"
+local installing
+
 -- Install missing parsers. Returns the nvim-treesitter task, which callers may wait on.
 function M.install_parsers()
-	return require("nvim-treesitter").install(M.parsers)
+	if installing then
+		return installing
+	end
+	-- Set only while the parsers build: terminals and other programs started from Neovim
+	-- keep the usual environment.
+	local cflags = vim.env.CFLAGS
+	vim.env.CFLAGS = cflags and (cflags .. " " .. parser_cflags) or parser_cflags
+	local task = require("nvim-treesitter").install(M.parsers)
+	installing = task
+	task:await(vim.schedule_wrap(function()
+		vim.env.CFLAGS = cflags
+		installing = nil
+	end))
+	return task
 end
 
 local function missing_parsers()

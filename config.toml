@@ -32,6 +32,11 @@ tools = "{{ config_source | dirname }}/conf.d/packages/mise.toml"
 env = "DOPPLER_TOKEN"
 allow_empty = true
 
+# A file's parent is not created for it, and ~/.doppler does not exist until Doppler has run
+# once. The `bootstrap` task runs last, so it is too late to create it there.
+[bootstrap.directories."~/.doppler"]
+mode = "0700"
+
 [bootstrap.files."~/.doppler/.doppler.yaml"]
 content = '''
 scoped:
@@ -65,13 +70,7 @@ run = "systemctl --user daemon-reload 2>/dev/null || true"
 # A service keeps running the version it started with. Restart the ones whose tool was
 # installed after they started: the first bootstrap, an update, a pull on another machine.
 [tasks.bootstrap]
-run = [
-  { task = "home:dirs" },
-  { tasks = [
-    "github:bootstrap",
-    "home:restart-services",
-  ] },
-]
+run = [{ tasks = ["github:bootstrap", "home:restart-services"] }]
 
 # Day-to-day commands. `mise bootstrap` applies this configuration; it is safe to repeat.
 [tasks."home:check"]
