@@ -73,6 +73,18 @@
         }
       }
     },
+    "openrouter": {
+      "anthropic/claude-opus-5.5": { "contextWindow": 500000 },
+      "anthropic/claude-fable-5.2": {
+        "contextWindow": 500000
+      },
+      "anthropic/claude-sonnet-5.5": {
+        "contextWindow": 500000
+      },
+      "anthropic/claude-haiku-5.5": {
+        "contextWindow": 500000
+      }
+    },
     "radius": {
       "modelOverrides": {
         "gemini-4-neon": {

@@ -6,7 +6,10 @@
     "chatgpt/gpt-6.2-sol",
     "chatgpt/gpt-6.2-astra",
     "chatgpt/gpt-6.1-terra",
-    "chatgpt/gpt-daybreak-blue-latest",
+    "openrouter/anthropic/claude-opus-5.5",
+    "openrouter/anthropic/claude-fable-5.2",
+    "openrouter/anthropic/claude-sonnet-5.5",
+    "openrouter/anthropic/claude-haiku-5.5",
     "radius/recursive/flint",
     "radius/glm-5.3-flash",
     "radius/gemini-4-neon"
@@ -37,7 +40,6 @@
     "npm:pi-acp-provider",
     "npm:@nothumanwork/pi-worktree",
     "npm:@nothumanwork/pi-fast",
-    "npm:@nothumanwork/pi-remote",
     "npm:@nothumanwork/pi-background-compaction",
     "npm:@nothumanwork/pi-idle-compaction"
   ],

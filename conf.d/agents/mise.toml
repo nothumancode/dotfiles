@@ -24,9 +24,21 @@ pi = { version = "latest", minimum_release_age = "0s" }
 [wrappers.claude]
 command = "doppler"
 args = [
-  "run", "--project", "default", "--config", "dev_claude",
-  "--only-secrets", "CLAUDE_CODE_OAUTH_TOKEN", "--",
-  "env", "-u", "DOPPLER_PROJECT", "-u", "DOPPLER_CONFIG", "-u", "DOPPLER_ENVIRONMENT",
+  "run",
+  "--project",
+  "default",
+  "--config",
+  "dev_claude",
+  "--only-secrets",
+  "CLAUDE_CODE_OAUTH_TOKEN",
+  "--",
+  "env",
+  "-u",
+  "DOPPLER_PROJECT",
+  "-u",
+  "DOPPLER_CONFIG",
+  "-u",
+  "DOPPLER_ENVIRONMENT",
   "claude",
 ]
 
@@ -34,9 +46,21 @@ args = [
 [wrappers.codex]
 command = "doppler"
 args = [
-  "run", "--project", "default", "--config", "dev_codex",
-  "--only-secrets", "CODEX_GATEWAY_TOKEN", "--",
-  "env", "-u", "DOPPLER_PROJECT", "-u", "DOPPLER_CONFIG", "-u", "DOPPLER_ENVIRONMENT",
+  "run",
+  "--project",
+  "default",
+  "--config",
+  "dev_codex",
+  "--only-secrets",
+  "CODEX_GATEWAY_TOKEN",
+  "--",
+  "env",
+  "-u",
+  "DOPPLER_PROJECT",
+  "-u",
+  "DOPPLER_CONFIG",
+  "-u",
+  "DOPPLER_ENVIRONMENT",
   "codex",
 ]
 
@@ -45,9 +69,21 @@ args = [
 [wrappers.pi]
 command = "doppler"
 args = [
-  "run", "--project", "default", "--config", "dev_pi",
-  "--only-secrets", "CODEX_GATEWAY_TOKEN,RADIUS_API_KEY,AI_GATEWAY_API_KEY,OPENROUTER_API_KEY", "--",
-  "env", "-u", "DOPPLER_PROJECT", "-u", "DOPPLER_CONFIG", "-u", "DOPPLER_ENVIRONMENT",
+  "run",
+  "--project",
+  "default",
+  "--config",
+  "dev_pi",
+  "--only-secrets",
+  "CODEX_GATEWAY_TOKEN,RADIUS_API_KEY,AI_GATEWAY_API_KEY,OPENROUTER_API_KEY",
+  "--",
+  "env",
+  "-u",
+  "DOPPLER_PROJECT",
+  "-u",
+  "DOPPLER_CONFIG",
+  "-u",
+  "DOPPLER_ENVIRONMENT",
   "pi",
 ]
 

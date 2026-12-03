@@ -79,9 +79,15 @@
 	required = true
 
 [credential "https://github.com"]
-	helper =
-	helper = !gh auth git-credential
+	helper = 
+	helper = !/home/cua/.local/share/mise/installs/gh/2.106.0/gh_2.106.0_linux_arm64/bin/gh auth git-credential
 
 [credential "https://gist.github.com"]
-	helper =
-	helper = !gh auth git-credential
+	helper = 
+	helper = !/home/cua/.local/share/mise/installs/gh/2.106.0/gh_2.106.0_linux_arm64/bin/gh auth git-credential
+[credential "https://leadforensics.ghe.com"]
+	helper = 
+	helper = !/home/cua/.local/share/mise/installs/gh/2.106.0/gh_2.106.0_linux_arm64/bin/gh auth git-credential
+[credential "https://gist.leadforensics.ghe.com"]
+	helper = 
+	helper = !/home/cua/.local/share/mise/installs/gh/2.106.0/gh_2.106.0_linux_arm64/bin/gh auth git-credential
