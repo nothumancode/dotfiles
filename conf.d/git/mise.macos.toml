@@ -1,0 +1,5 @@
+[tool_alias]
+"git-absorb" = "aqua:tummychow/git-absorb"
+
+[tools]
+"git-absorb" = "latest"

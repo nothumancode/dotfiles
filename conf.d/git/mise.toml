@@ -6,12 +6,11 @@
 # and wins over the shared config linked at ~/.config/git/config.
 
 [tools]
-delta = "latest" # syntax-highlighted TTY pager; non-TTY `git diff` stays plain for agents
+delta = "latest"      # syntax-highlighted TTY pager; non-TTY `git diff` stays plain for agents
 difftastic = "latest" # `git dft`
 gh = "latest"
 git-lfs = "latest"
 lazygit = "latest"
-"aqua:tummychow/git-absorb" = "latest"
 
 [dotfiles]
 "~/.config/git/config" = "config"
