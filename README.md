@@ -11,13 +11,19 @@ Conventions for working on this repository are in [AGENTS.md](AGENTS.md).
 
 Any x86_64 Debian or Ubuntu machine (WSL, native Linux, VMs), one account, bash.
 
-1. Install mise, then let it clone this repository as its global configuration and apply it.
-   The run asks for sudo once, for the apt packages:
+1. With `bash`, `curl` and `git` installed, run the installer as the account you want to
+   configure, not as root. **It overwrites conflicting managed dotfiles without asking**
+   (`--force-dotfiles -y`); back up anything you want to keep. It prompts for missing
+   bootstrap secrets and uses sudo for host packages.
 
    ```sh
-   sudo apt-get install -y curl git
-   curl https://mise.run | sh
-   ~/.local/bin/mise bootstrap --adopt <owner>/<this repository>
+   curl -fsSL https://raw.githubusercontent.com/nothumancode/dotfiles/main/bootstrap.sh | bash
+   ```
+
+   Or run it over SSH. Allocate a terminal so you can answer the prompts:
+
+   ```sh
+   ssh -t user@host 'curl -fsSL https://raw.githubusercontent.com/nothumancode/dotfiles/main/bootstrap.sh | bash'
    ```
 
 2. It clones into `~/.config/mise`, installs the host packages, links the dotfiles (an
